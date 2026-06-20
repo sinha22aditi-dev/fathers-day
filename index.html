@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>For papa</title>
+<meta name="description" content="A personal streaming-style tribute, made for the greatest hero of my life." />
+
+<!-- ============================================================
+     PWA: theme color + manifest. This is what lets the site be
+     "installed" like a real app on a phone home screen.
+     ============================================================ -->
+<meta name="theme-color" content="#050810" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any" />
+<link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="For Dad" />
+
+<!-- Fonts: a condensed display sans for streaming-style titles ("Archivo Black"
+     stand-in via Bebas Neue), a clean body sans (Manrope), and a warm serif
+     italic (Cormorant Garamond) reserved ONLY for the most personal, emotional
+     text — the letters, the splash line, the finale — so the cold cinematic
+     UI is interrupted by something that feels handwritten and human. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     1. PAGE LOADER
+     Brief flash shown the instant the page opens, before the
+     cinematic splash. Pure CSS/JS, no external assets needed.
+     ============================================================ -->
+<div id="loader" aria-hidden="true">
+  <svg class="loader-star" viewBox="0 0 100 100">
+    <polygon points="50,4 61,38 97,38 68,59 79,94 50,73 21,94 32,59 3,38 39,38" />
+  </svg>
+</div>
+
+<!-- ============================================================
+     2. SPLASH / INTRO SCREEN
+     ============================================================ -->
+<section id="splash" aria-label="Intro">
+  <canvas id="splash-canvas"></canvas>
+  <div class="splash-content">
+    <p class="splash-eyebrow">A Father&rsquo;s Day Original</p>
+    <h1 class="splash-title">Happy Father&rsquo;s Day</h1>
+    <p class="splash-sub">A tribute to the greatest hero of my life.</p>
+    <button id="enter-btn" class="btn-enter">
+      <span>Enter</span>
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6l8 6-8 6V6z" fill="currentColor"/></svg>
+    </button>
+    <button id="sound-toggle" class="sound-toggle" aria-pressed="false" title="Toggle background music">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9v6h4l5 5V4L8 9H4z" fill="currentColor"/></svg>
+      <span>Music: Off</span>
+    </button>
+  </div>
+</section>
+
+<!-- Optional background music. Silent until the user presses the music
+     toggle — autoplay-with-sound is blocked by browsers anyway, and a
+     tribute that starts loud is the wrong kind of surprise. -->
+<audio id="bg-audio" loop preload="none">
+  <source src="assets/audio/theme.mp3" type="audio/mpeg" />
+</audio>
+
+<!-- ============================================================
+     3. MAIN APP (hidden until "Enter" is pressed)
+     ============================================================ -->
+<div id="app">
+
+  <!-- ---------- NAV ---------- -->
+  <header id="site-nav">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <svg viewBox="0 0 24 24" width="20" height="20" class="logo-star"><polygon points="12,1 14.7,8.5 23,8.5 16.3,13.5 18.8,21 12,16.3 5.2,21 7.7,13.5 1,8.5 9.3,8.5"/></svg>
+        <span><strong>DAD</strong>&nbsp;ORIGINALS</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#row-childhood">Memories</a>
+        <a href="#vault">Quotes</a>
+        <a href="#letters">Letters</a>
+        <a href="#powers">Superpowers</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#videos">Videos</a>
+      </nav>
+      <button id="nav-music" class="nav-icon-btn" title="Toggle music" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 5V4L8 9H4z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ---------- HERO ---------- -->
+  <section id="hero">
+    <div class="hero-media">
+      <img id="hero-image" src="assets/images/hero.jpg" alt="My father and me" />
+      <div class="hero-fade"></div>
+      <div class="hero-fade-bottom"></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Origin Story &middot; Ongoing</p>
+      <h1 id="hero-title">My Superhero</h1>
+      <p id="hero-tagline">The strongest man I know. The kindest heart I&rsquo;ve ever met.</p>
+      <div class="hero-actions">
+        <button id="play-tribute" class="btn-primary">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7L8 5z" fill="currentColor"/></svg>
+          Play Tribute
+        </button>
+        <a href="#row-childhood" class="btn-secondary">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          More Info
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- MEMORY ROWS (cards injected by script.js from CONFIG.rows) ---------- -->
+  <main id="rows-container"></main>
+
+  <!-- ---------- QUOTE VAULT ---------- -->
+  <section id="vault" class="section">
+    <h2 class="section-title">Words That Remind Me Of You</h2>
+    <p class="section-sub">Tap a card to open it.</p>
+    <div id="vault-grid" class="vault-grid"></div>
+  </section>
+
+  <!-- ---------- SECRET LETTERS ---------- -->
+  <section id="letters" class="section">
+    <h2 class="section-title">Secret Letters</h2>
+    <p class="section-sub">Some things are easier to say on paper.</p>
+    <div id="letters-row" class="letters-row"></div>
+  </section>
+
+  <!-- ---------- SUPERPOWERS / ACHIEVEMENTS ---------- -->
+  <section id="powers" class="section">
+    <h2 class="section-title">My Father&rsquo;s Superpowers</h2>
+    <p class="section-sub">Every hero has an origin. Tap to see his.</p>
+    <div id="powers-grid" class="powers-grid"></div>
+  </section>
+
+  <!-- ---------- TIMELINE ---------- -->
+  <section id="timeline" class="section">
+    <h2 class="section-title">The Story So Far</h2>
+    <p class="section-sub">Scroll to relive it.</p>
+    <div id="timeline-track" class="timeline-track"></div>
+  </section>
+
+  <!-- ---------- VIDEO TRIBUTE ---------- -->
+  <section id="videos" class="section">
+    <h2 class="section-title">Video Tribute</h2>
+    <p class="section-sub">Press play, dad.</p>
+    <div id="video-grid" class="video-grid"></div>
+  </section>
+
+  <!-- ---------- GRATITUDE COUNTER ---------- -->
+  <section id="gratitude" class="section">
+    <h2 class="section-title">A Lifetime, By the Numbers</h2>
+    <div id="counters-grid" class="counters-grid"></div>
+  </section>
+
+  <!-- ---------- FINALE ---------- -->
+  <section id="finale">
+    <canvas id="finale-canvas"></canvas>
+    <div class="finale-content">
+      <p id="finale-line1">Everything I am today is because of you.</p>
+      <h2 id="finale-line2">Happy Father&rsquo;s Day, Papa <span class="heart">&#10084;</span></h2>
+      <button id="replay-btn" class="btn-secondary">Watch again</button>
+      <p class="finale-signature">Made with love, by <span id="author-name">Your Name</span></p>
+    </div>
+  </section>
+
+</div><!-- /#app -->
+
+<!-- ============================================================
+     MODALS (shared, reused by memories / letters / videos)
+     ============================================================ -->
+<div id="memory-modal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card memory-modal-card">
+    <button class="modal-close" data-close aria-label="Close">&times;</button>
+    <button class="modal-nav modal-prev" aria-label="Previous">&#10094;</button>
+    <div class="memory-modal-image-wrap">
+      <img id="memory-modal-img" src="" alt="" />
+      <button id="memory-heart" class="heart-btn" aria-label="Send love">&#10084;</button>
+    </div>
+    <div class="memory-modal-text">
+      <p id="memory-modal-title" class="memory-modal-title"></p>
+      <p id="memory-modal-message" class="memory-modal-message"></p>
+    </div>
+    <button class="modal-nav modal-next" aria-label="Next">&#10095;</button>
+  </div>
+</div>
+
+<div id="tribute-modal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card tribute-modal-card">
+    <button class="modal-close" data-close aria-label="Close">&times;</button>
+    <p id="tribute-text" class="tribute-text"></p>
+    <button id="tribute-continue" class="btn-primary">Continue</button>
+  </div>
+</div>
+
+<div id="letter-modal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card letter-modal-card">
+    <button class="modal-close" data-close aria-label="Close">&times;</button>
+    <div class="letter-paper">
+      <p id="letter-modal-title" class="letter-title"></p>
+      <p id="letter-modal-body" class="letter-body"></p>
+    </div>
+  </div>
+</div>
+
+<div id="video-modal" class="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card video-modal-card">
+    <button class="modal-close" data-close aria-label="Close">&times;</button>
+    <video id="video-modal-player" controls playsinline></video>
+    <p id="video-missing-note" class="video-missing-note" hidden>
+      No video file found yet. Add one at the path shown in script.js (CONFIG.videos) — see the instructions guide.
+    </p>
+  </div>
+</div>
+
+<!-- Easter egg popup -->
+<div id="egg-popup" class="egg-popup" aria-hidden="true"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
